@@ -1,0 +1,21 @@
+FROM node:22-alpine
+FROM node:22-alpine
+ 1978  docker run --rm -v "$PWD":/app -w /app -u $(id -u):$(id -g) node:22-alpine npm install --package-lock-only
+FROM node:22-alpine
+ 2042  # 1. Create user-defined bridge network
+ 2043  docker network create mynet
+ 2045  docker run -d --name web --network mynet nginx
+ 2046  # 3. From alpine ON mynet → reach "web" by name
+ 2047  docker run --rm --network mynet alpine wget -qO- http://web
+ 2048  # 4. From alpine NOT on mynet (default bridge)
+ 2049  docker run --rm alpine wget -qO- -T 5 http://web
+FROM node:22-alpine
+    networks:
+    image: redis:7-alpine
+    networks:
+networks:
+ 2078  docker run --rm -v "$PWD":/app -w /app -u $(id -u):$(id -g) node:22-alpine npm install --package-lock-only
+On the user-defined bridge `mynet`, Docker's embedded DNS lets containers reach each other by name, so `wget http://web` works. An alpine container on the default bridge is on a different network with no name resolution, so it fails with `bad address 'web'`.
+`app` (Node.js visit counter) + `redis`, with a named volume `redis-data`, a custom network `appnet`, `env_file: .env`, and `depends_on`. The app reaches Redis by service name (`redis://redis:6379`).
+A service defines the desired state, and Swarm keeps it. `scale` changes replicas, the routing mesh load-balances requests across them (5 different container IDs), a rolling update replaces containers one by one so the app stays up, and `docker stack deploy` runs the Compose file as Swarm services (`build` and `depends_on` are ignored, and networks become overlay).
+ 2137  history | grep -E "network|alpine|docker run -d --name web" > task3/commands.txt

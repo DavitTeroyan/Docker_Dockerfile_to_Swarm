@@ -1,0 +1,11 @@
+ 2053  # 1. Postgres with named volume "mydata"
+ 2054  docker run -d --name pg1   -e POSTGRES_PASSWORD=secret   -v mydata:/var/lib/postgresql/data   postgres:16
+ 2057  docker exec pg1 psql -U postgres -c "CREATE TABLE users (id SERIAL, name TEXT);"
+ 2058  docker exec pg1 psql -U postgres -c "INSERT INTO users (name) VALUES ('Davit');"
+ 2059  docker exec pg1 psql -U postgres -c "SELECT * FROM users;"
+ 2061  docker rm -f pg1
+ 2064  docker run -d --name pg2   -e POSTGRES_PASSWORD=secret   -v mydata:/var/lib/postgresql/data   postgres:16
+ 2067  docker exec pg2 psql -U postgres -c "SELECT * FROM users;"
+ 2069  docker rm -f pg2
+The container's filesystem is deleted with the container, but the named volume `mydata` lives outside it. After deleting `pg1` and starting `pg2` with the same volume, the row was still there. (A bind mount maps a specific host folder instead.)
+ 2138  history | grep -E "pg1|pg2|mydata|psql" > task4/commands.txt

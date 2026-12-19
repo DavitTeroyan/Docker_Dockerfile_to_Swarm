@@ -1,0 +1,32 @@
+ 1536  sudo systemctl status mysql.service
+ 1538  sudo systemctl -a | grep "mysql.service"
+ 1539  sudo systemctl enable mysql.service
+ 1545  sudo systemctl enable mysql.service
+ 1546  sudo systemctl status mysql.service
+ 1831    service:
+ 1840    service:
+ 1876    service:
+services:
+ 2093  docker swarm init
+ 2095  docker service create --name colorapp --replicas 3 -p 8081:3000 davitteroyan/color-app:1.0
+ 2096  docker service ls
+ 2097  docker service ps colorapp
+ 2098  docker service scale colorapp=5
+ 2099  docker service ps colorapp
+ 2101  docker service update   --image davitteroyan/color-app:2.0   --update-parallelism 1   --update-delay 5s   colorapp
+ 2102  docker service ps colorapp
+ 2105  docker stack deploy -c docker-compose.yml visits
+ 2106  docker stack services visits
+ 2107  docker stack ps visits
+ 2109  docker stack services visits
+ 2116  mv "$(ls -t ~/Desktop/*.png | head -1)" ~/hw4-docker/screenshots/task6-stack.png
+ 2117  docker stack rm visits
+ 2118  docker service rm colorapp
+ 2119  docker swarm leave --force
+`app` (Node.js visit counter) + `redis`, with a named volume `redis-data`, a custom network `appnet`, `env_file: .env`, and `depends_on`. The app reaches Redis by service name (`redis://redis:6379`).
+A service defines the desired state, and Swarm keeps it. `scale` changes replicas, the routing mesh load-balances requests across them (5 different container IDs), a rolling update replaces containers one by one so the app stays up, and `docker stack deploy` runs the Compose file as Swarm services (`build` and `depends_on` are ignored, and networks become overlay).
+![stack deploy](screenshots/task6-stack.png)
+ 2131  mv ~/Desktop/"Screenshot from 2026-12-19 21-56-15.png" screenshots/task6-stack.png
+ 2132  git add screenshots/task6-stack.png
+ 2133  git commit -m "Add stack deploy screenshot"
+ 2139  history | grep -E "swarm|service|stack" > task6/commands.txt
