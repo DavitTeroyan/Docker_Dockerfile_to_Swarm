@@ -1,0 +1,10 @@
+# Stage 1: builder (has Go compiler, ~800MB)
+FROM golang:1.23 AS builder
+WORKDIR /app
+COPY . .
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o hello .
+
+# Stage 2: final image (empty, only our binary)
+FROM scratch
+COPY --from=builder /app/hello /hello
+CMD ["/hello"]
